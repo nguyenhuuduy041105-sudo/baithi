@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.flashcard9.model.Flashcard
@@ -168,108 +170,140 @@ fun SearchScreenContent(
                     Text("Nhập từ vựng để bắt đầu", color = Color.Gray)
                 }
             } else if (searchResult != null) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
-                    )
-                ) {
+                if (searchResult.startsWith("Lỗi") || searchResult.startsWith("Không tìm thấy")) {
+                    // Hiển thị trạng thái Lỗi chuyên nghiệp
                     Column(
-                        modifier = Modifier.padding(20.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 32.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(
-                            text = customWord.text,
-                            fontSize = 48.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(48.dp)
                         )
-                        
-                        if (customPinyin.text.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = searchResult,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyLarge,
+                            textAlign = TextAlign.Center
+                        )
+                        if (searchResult.startsWith("Lỗi")) {
                             Text(
-                                text = customPinyin.text,
-                                fontSize = 20.sp,
-                                color = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.padding(vertical = 4.dp)
+                                text = "Vui lòng kiểm tra kết nối internet",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.Gray
                             )
                         }
-
-                        Text(
-                            text = customMeaning.text,
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Medium
+                    }
+                } else {
+                    // Hiển thị kết quả thành công
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
                         )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-                        
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { onSpeak(customWord.text) }) {
-                                Icon(Icons.AutoMirrored.Filled.VolumeUp, "Phát âm", tint = MaterialTheme.colorScheme.primary)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = customWord.text,
+                                fontSize = 48.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            
+                            if (customPinyin.text.isNotBlank()) {
+                                Text(
+                                    text = customPinyin.text,
+                                    fontSize = 20.sp,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.padding(vertical = 4.dp)
+                                )
                             }
-                            Spacer(modifier = Modifier.width(16.dp))
-                            Button(
-                                onClick = {
-                                    onAddCard(Flashcard(word = customWord.text, pinyin = customPinyin.text, meaning = customMeaning.text))
-                                },
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Icon(Icons.Default.Add, null)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Lưu vào bộ thẻ")
+
+                            Text(
+                                text = customMeaning.text,
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+                            
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = { onSpeak(customWord.text) }) {
+                                    Icon(Icons.AutoMirrored.Filled.VolumeUp, "Phát âm", tint = MaterialTheme.colorScheme.primary)
+                                }
+                                Spacer(modifier = Modifier.width(16.dp))
+                                Button(
+                                    onClick = {
+                                        onAddCard(Flashcard(word = customWord.text, pinyin = customPinyin.text, meaning = customMeaning.text))
+                                    },
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Icon(Icons.Default.Add, null)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Lưu vào bộ thẻ")
+                                }
                             }
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+                    
+                    Text("Chỉnh sửa thủ công nếu cần:", style = MaterialTheme.typography.labelLarge, color = Color.Gray)
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    OutlinedTextField(
+                        value = customWord,
+                        onValueChange = { customWord = it },
+                        label = { Text("Chữ Hán") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp),
+                        singleLine = false,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
+                            autoCorrectEnabled = true
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = customPinyin,
+                        onValueChange = { customPinyin = it },
+                        label = { Text("Pinyin") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp),
+                        placeholder = { Text("Pinyin...") },
+                        singleLine = false,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
+                            autoCorrectEnabled = true
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = customMeaning,
+                        onValueChange = { customMeaning = it },
+                        label = { Text("Nghĩa Việt") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp),
+                        singleLine = false,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
+                            autoCorrectEnabled = true
+                        )
+                    )
                 }
-
-                Spacer(modifier = Modifier.height(24.dp))
-                
-                Text("Chỉnh sửa thủ công nếu cần:", style = MaterialTheme.typography.labelLarge, color = Color.Gray)
-                Spacer(modifier = Modifier.height(8.dp))
-
-                OutlinedTextField(
-                    value = customWord,
-                    onValueChange = { customWord = it },
-                    label = { Text("Chữ Hán") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    singleLine = false,
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
-                        autoCorrectEnabled = true
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                OutlinedTextField(
-                    value = customPinyin,
-                    onValueChange = { customPinyin = it },
-                    label = { Text("Pinyin") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    placeholder = { Text("Pinyin...") },
-                    singleLine = false,
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
-                        autoCorrectEnabled = true
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                OutlinedTextField(
-                    value = customMeaning,
-                    onValueChange = { customMeaning = it },
-                    label = { Text("Nghĩa Việt") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    singleLine = false,
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
-                        autoCorrectEnabled = true
-                    )
-                )
             }
         }
     }
